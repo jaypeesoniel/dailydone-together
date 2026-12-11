@@ -1,2 +1,2 @@
-DailyDone Together v1.5
-Custom Profile Icons release
+DailyDone Together v1.6 development
+Cloud synchronization and household rewards
