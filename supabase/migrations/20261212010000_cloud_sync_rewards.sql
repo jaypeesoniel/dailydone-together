@@ -22,6 +22,7 @@ create table dailydone_private.mutation_receipts (
   payload_hash bytea not null,
   primary key (household_id, request_id)
 );
+alter table dailydone_private.mutation_receipts enable row level security;
 
 revoke insert, update, delete, truncate, references, trigger, maintain on
   public.profiles, public.households, public.household_members, public.tasks,

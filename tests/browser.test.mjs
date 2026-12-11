@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { chromium } from 'playwright';
 
 const host='https://example.supabase.co';
-const [pogi,ganda,household]=Array.from({length:3},randomUUID);
+const [pogi,ganda,outsider,household]=Array.from({length:4},randomUUID);
 const db=new PGlite();
 const sockets=new Set();
 const renewals=[];
@@ -31,6 +31,7 @@ before(async()=>{
     await db.query('insert into auth.users values ($1)',[uid]);
     await db.query('insert into public.profiles (id,profile_key,display_name) values ($1,$2,$2)',[uid,key]);
   }
+  await db.query('insert into auth.users values ($1)',[outsider]);
   await db.query("insert into public.households (id,name,created_by) values ($1,'Household',$2)",[household,pogi]);
   await db.query('insert into public.household_members (household_id,user_id) values ($1,$2),($1,$3)',[household,pogi,ganda]);
   await db.exec(await readFile('supabase/migrations/20261212010000_cloud_sync_rewards.sql','utf8'));
@@ -99,7 +100,8 @@ async function openContext(options={}){
         return respond(fakeSession(body.refresh_token));
       }
       if(body.password!=='test-only')return respond({message:'Invalid login credentials',code:'invalid_credentials'},400);
-      return respond(fakeSession(body.email.startsWith('pogi')?pogi:ganda));
+      const uid={pogi,ganda,outsider}[body.email.split('@')[0]];
+      return respond(fakeSession(uid));
     }
     if(url.pathname==='/auth/v1/logout')return route.fulfill({status:204,headers:cors});
     const name=url.pathname.split('/').at(-1);
@@ -279,6 +281,19 @@ test('two independent browser profiles synchronize task and reward actions over 
   }
   await pc.close();
   await gc.close();
+});
+
+test('an authenticated non-member sees the household error and can sign out',async()=>{
+  const {context,page}=await openContext();
+  await page.goto(origin+'/prod/');
+  await page.locator('#email').fill('outsider@fixture.invalid');
+  await page.locator('#password').fill('test-only');
+  await page.locator('#signIn').click();
+  await withText(page,'#loginError','Account not registered in a household.').waitFor();
+  assert.equal(await page.locator('#loginForm').isVisible(),false);
+  await page.locator('#loginSignOut').click();
+  await page.locator('#email').waitFor();
+  await context.close();
 });
 
 test('preview keeps device profiles and all layout options at mobile widths', {timeout:20000},async()=>{

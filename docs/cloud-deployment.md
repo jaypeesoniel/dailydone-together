@@ -32,4 +32,13 @@ npm test
 
 The database tests apply the actual migration to the reconstructed audited schema with disposable users. They check table grants, RLS, trigger and unique-index behavior, request replay, stale edits, unauthorized and concurrent redemption, daily and streak bonuses, and reward changes after reopening. By default they use isolated PGlite. For independent PostgreSQL connections, point `DAILYDONE_TEST_DATABASE` at a fresh disposable database named `dailydone_test` on 127.0.0.1, then run `node --test tests/database.test.mjs`. The suite creates its fixture roles, schemas and data there.
 
-Hosted Supabase token issuance, the real Realtime service, the GitHub Pages deployment workflow, and physical iOS/Android behavior remain staging or release checks.
+## Hosted staging verification
+
+The migration was applied to a separate Supabase project seeded with two household members and six default rewards. Two Chromium profiles used real Supabase Auth and private Realtime channels.
+
+- Add, edit, carry-forward, delete, completion, and reopening reached the other user's browser. Disconnecting one browser proved snapshot recovery on reconnect. With its socket blocked, polling still recovered changes from Supabase.
+- Simultaneous completion created one collectible and one base-point entry. Both browsers displayed three points, including the two-point daily bonus. Simultaneous redemptions produced one debit, and replaying the successful request preserved one redemption. Reload kept the history stable. Reopening removed the active earning and preserved the prior redemption.
+- An authenticated non-member was denied access to household data, mutations, and the private channel. The anonymous snapshot RPC was denied. A browser session successfully refreshed its token through hosted Auth.
+- Eight automated suites passed. Four database suites also passed on isolated PostgreSQL 17.12 with independent connections.
+
+The production GitHub Pages workflow and Home Screen installation on physical iOS and Android devices remain release checks.
