@@ -2,6 +2,9 @@ name: Deploy DailyDone production
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['VERSION.txt']
 
 permissions:
   contents: read
@@ -14,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[notes-v18-release]'))
     runs-on: ubuntu-latest
     environment:
       name: github-pages
