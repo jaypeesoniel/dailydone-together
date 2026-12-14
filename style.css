@@ -113,3 +113,10 @@ body:has(#notesUndo:not([hidden])) .celebrateLabel{display:none}
 #prefs label,#prefs .setting,#prefs h3,#prefs option{text-transform:none!important;letter-spacing:normal!important}
 #rewardPanel .rewardArt svg{width:100%;height:auto}.rewardTile{overflow:hidden}.rewardTile b,.rewardTile small{overflow-wrap:anywhere}
 @media(max-width:350px){:root[data-screen=focus] #focusTitle h1{font-size:17px!important}#notesDock button{font-size:9px}#focusDate{font-size:10px!important}}
+
+/* Keep quick settings and optional personal notes accessible. */
+:root[data-screen=focus] #focushead #openMenu{display:grid!important;place-items:center;width:32px;height:32px;min-width:32px;flex-shrink:0;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+:root[data-screen=focus] #focushead #focusMode{max-width:44%;}
+:root[data-screen=focus][data-layout=notes] #notesPanel,:root[data-screen=focus][data-layout=ribbon] #notesPanel{display:block!important;margin-top:10px}
+:root[data-screen=full] #focushead{display:flex!important;position:static!important}:root[data-screen=full] #focushead #openMenu{display:grid!important;place-items:center}:root[data-screen=full] #focushead #focusDate{visibility:visible}
+#focusSync:not([hidden]){flex-basis:100%;font-size:10px}
