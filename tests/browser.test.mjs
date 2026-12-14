@@ -211,7 +211,7 @@ test('two independent browser profiles synchronize task and reward actions over 
   await task(g,'Changed errands').waitFor({state:'detached',timeout:3000});
   await p.locator('#openMenu').click();
   await p.locator('#menuFull').click();
-  await p.locator('#home').click();
+  await p.locator('[data-notes-tab=notes]').click();
 
   await add(p,'Finish together');
   await task(g,'Finish together').waitFor({timeout:3000});
@@ -336,7 +336,7 @@ test('missing config fails closed and the service worker updates a coherent offl
   const old=await readBuild();
   const worker=await readFile(join(built,'sw.js'),'utf8');
   const index=await readFile(join(built,'index.html'),'utf8');
-  await writeFile(join(built,'index.html'),index.replace('<title>DailyDone Together</title>','<title>DailyDone Together Updated</title>'));
+  await writeFile(join(built,'index.html'),index.replace('<title>Ganda &amp; Pogi Notes</title>','<title>DailyDone Together Updated</title>'));
   await writeFile(join(built,'sw.js'),worker.replace(/const BUILD = '[^']+';/,"const BUILD = 'local-sw-update';"));
   await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()});
   await page.waitForFunction(()=>document.title==='DailyDone Together Updated');
